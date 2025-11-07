@@ -14,6 +14,7 @@ type HTTPServer struct {
 
 type Config struct {
 	Env        string `yaml:"env" env:"ENV" env-required:"true"`
+	DatabaseUrl string `yaml:"database_url" env:"DATABASE_URL" env-required:"true"`
 	HTTPServer `yaml:"http_server"`
 }
 

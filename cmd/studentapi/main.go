@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/suvasis-patra/studentapi/internal/config"
+	"github.com/suvasis-patra/studentapi/internal/database/postgres"
+	"github.com/suvasis-patra/studentapi/internal/http/handlers/student"
 )
 
 func main() {
@@ -19,11 +21,16 @@ func main() {
 	// load configurations
 	cfg:=config.LoadConfig()
 
+	// database connection
+	db,dbErr:=postgres.New(cfg)
+	if dbErr!=nil{
+		log.Fatal(dbErr)
+	}
+	slog.Info("Database initialized")
+
 	// create routes
 	router:=http.NewServeMux()
-	router.HandleFunc("GET /",func(w http.ResponseWriter, r *http.Request){
-		w.Write([]byte("Hello there"))
-	})
+	router.HandleFunc("POST /api/students",student.New(db))
 
 	// start server
 

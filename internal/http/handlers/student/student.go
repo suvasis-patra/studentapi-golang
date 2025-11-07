@@ -1,0 +1,43 @@
+package student
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net/http"
+
+	"github.com/go-playground/validator/v10"
+	"github.com/suvasis-patra/studentapi/internal/database"
+	"github.com/suvasis-patra/studentapi/internal/types"
+	"github.com/suvasis-patra/studentapi/internal/utils/response"
+)
+
+func New(db database.DatabaseConn) http.HandlerFunc{
+	return func(w http.ResponseWriter, r *http.Request){
+		var student types.Student
+		slog.Info("creating new student")
+		decodeErr:=json.NewDecoder(r.Body).Decode(&student)
+		if errors.Is(decodeErr,io.EOF){
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(fmt.Errorf("empty body")))
+			return
+		}
+		if decodeErr!=nil{
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(decodeErr))
+			return
+		}
+		validationErr:=validator.New().Struct(student)
+		if validationErr!=nil{
+			err:=validationErr.(validator.ValidationErrors)
+			response.WriteJson(w,http.StatusBadRequest,response.ValidationError(err))
+			return
+		}
+		studentId,dbErr:=db.CreateStudent(student.Name,student.Email,student.Age)
+		if dbErr!=nil{
+			response.WriteJson(w,http.StatusInternalServerError,response.GeneralError(dbErr))
+			return
+		}
+		response.WriteJson(w,http.StatusCreated,map[string]int64{"id":studentId})
+	}
+}
