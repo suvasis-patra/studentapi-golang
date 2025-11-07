@@ -2,9 +2,11 @@ package postgres
 
 import (
 	"database/sql"
+	"fmt"
 
 	_ "github.com/lib/pq"
 	"github.com/suvasis-patra/studentapi/internal/config"
+	"github.com/suvasis-patra/studentapi/internal/types"
 )
 
 type Postgres struct {
@@ -43,4 +45,22 @@ func (p *Postgres) CreateStudent(name string, email string, age int) (int64, err
 		return 0, err
 	}
 	return lastId, nil
+}
+
+func (p *Postgres) GetStudentById(id int64)(types.Student,error){
+	var student types.Student
+	stmt,err:=p.Db.Prepare("SELECT id,name,email,age FROM students WHERE id=$1")
+	if err!=nil{
+		return student,err
+	}
+	defer stmt.Close()
+	row:=stmt.QueryRow(id)
+	rowErr:=row.Scan(&student.Id,&student.Name,&student.Email,&student.Age)
+	if rowErr!=nil{
+		if rowErr==sql.ErrNoRows{
+			return student,fmt.Errorf("student with id %d is not found",id)
+		}
+		return student,rowErr
+	}
+	return student,nil
 }

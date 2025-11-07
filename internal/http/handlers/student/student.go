@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strconv"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/suvasis-patra/studentapi/internal/database"
@@ -39,5 +40,26 @@ func New(db database.DatabaseConn) http.HandlerFunc{
 			return
 		}
 		response.WriteJson(w,http.StatusCreated,map[string]int64{"id":studentId})
+	}
+}
+
+func GetById(db database.DatabaseConn) http.HandlerFunc{
+	return func(w http.ResponseWriter,r *http.Request){
+		id:=r.PathValue("id")
+		if id==""{
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(fmt.Errorf("student id is missing")))
+			return
+		}
+		intId,castingErr:=strconv.ParseInt(id,10,64)
+		if castingErr!=nil{
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(castingErr))
+			return 
+		}
+		s,err:=db.GetStudentById(intId)
+		if err!=nil{
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(err))
+			return 
+		}
+		response.WriteJson(w,http.StatusOK,s)
 	}
 }
