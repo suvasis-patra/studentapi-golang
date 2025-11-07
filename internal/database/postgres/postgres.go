@@ -64,3 +64,23 @@ func (p *Postgres) GetStudentById(id int64)(types.Student,error){
 	}
 	return student,nil
 }
+
+func (p *Postgres) GetStudents()([]types.Student,error){
+	rows,err:=p.Db.Query("SELECT id,name,email,age FROM students")
+	if err!=nil{
+		return nil,err
+	}
+	defer rows.Close()
+	var students []types.Student
+	for rows.Next(){
+		var s types.Student
+		if rowErr:=rows.Scan(&s.Id,&s.Name,&s.Email,&s.Age); rowErr!=nil{
+			return nil,rowErr
+		}
+		students=append(students, s)
+	}
+	if rowErr:=rows.Err();rowErr!=nil{
+		return nil,rowErr
+	}
+	return students,nil
+}

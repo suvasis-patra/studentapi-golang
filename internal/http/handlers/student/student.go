@@ -63,3 +63,13 @@ func GetById(db database.DatabaseConn) http.HandlerFunc{
 		response.WriteJson(w,http.StatusOK,s)
 	}
 }
+
+func GetStudents(db database.DatabaseConn)http.HandlerFunc{
+	return func(w http.ResponseWriter, r *http.Request) {
+		students,err:=db.GetStudents()
+		if err!=nil{
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(err))
+		}
+		response.WriteJson(w,http.StatusOK,students)
+	}
+}

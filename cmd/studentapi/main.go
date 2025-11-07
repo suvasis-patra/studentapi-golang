@@ -32,6 +32,7 @@ func main() {
 	router:=http.NewServeMux()
 	router.HandleFunc("POST /api/students",student.New(db))
 	router.HandleFunc("GET /api/student/{id}",student.GetById(db))
+	router.HandleFunc("GET /api/students",student.GetStudents(db))
 	// start server
 
 	server:=http.Server{Addr: cfg.HTTPServer.Addr,Handler: router}
