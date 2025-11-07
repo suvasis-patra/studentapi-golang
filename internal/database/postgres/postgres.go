@@ -2,7 +2,9 @@ package postgres
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
+	"strings"
 
 	_ "github.com/lib/pq"
 	"github.com/suvasis-patra/studentapi/internal/config"
@@ -83,4 +85,33 @@ func (p *Postgres) GetStudents()([]types.Student,error){
 		return nil,rowErr
 	}
 	return students,nil
+}
+
+func (p *Postgres) UpdateStudentById(id int64,name *string,email *string,age *int)(types.Student,error){
+	setParts:=[]string{}
+	args:=[]any{}
+	query:="UPDATE students SET "
+	if name!=nil{
+		setParts=append(setParts, "name=$"+fmt.Sprint(len(args)+1))
+		args=append(args, *name)
+	}
+	if email!=nil{
+		setParts=append(setParts, "email=$"+fmt.Sprint(len(args)+1))
+		args=append(args, *email)
+	}
+	if age!=nil{
+		setParts=append(setParts, "age=$"+fmt.Sprint(len(args)+1))
+		args=append(args, *age)
+	}
+	if len(setParts) == 0 {
+		return types.Student{}, errors.New("no fields to update")
+	}
+	query+=strings.Join(setParts,",")+" WHERE id=$"+fmt.Sprint(len(args)+1)+" RETURNING id,name,email,age"
+	args=append(args, id)
+	var s types.Student
+	err:=p.Db.QueryRow(query,args...).Scan(&s.Id,&s.Name,&s.Email,&s.Age)
+	if err!=nil{
+		return s,err
+	}
+	return s,nil
 }

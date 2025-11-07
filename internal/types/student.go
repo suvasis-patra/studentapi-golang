@@ -6,3 +6,9 @@ type Student struct {
 	Email string `json:"email" validate:"required"`
 	Age   int    `json:"age" validate:"required"`
 }
+
+type UpdateStudent struct {
+	Name  *string `json:"name,omitempty"`
+	Email *string `json:"email,omitempty"`
+	Age   *int    `json:"age,omitempty"`
+}

@@ -73,3 +73,28 @@ func GetStudents(db database.DatabaseConn)http.HandlerFunc{
 		response.WriteJson(w,http.StatusOK,students)
 	}
 }
+
+func UpdateById(db database.DatabaseConn)http.HandlerFunc{
+	return func(w http.ResponseWriter, r *http.Request) {
+		id:=r.PathValue("id")
+		if id==""{
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(fmt.Errorf("id is missing")))
+			return 
+		}
+		intId,castingErr:=strconv.ParseInt(id,10,64)
+		if castingErr!=nil{
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(castingErr))
+			return 
+		}
+		var updateStudentInfo types.UpdateStudent
+		decodingErr:=json.NewDecoder(r.Body).Decode(&updateStudentInfo)
+		if decodingErr!=nil{
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(fmt.Errorf("Invalid information")))
+		}
+		s,dbErr:=db.UpdateStudentById(intId,updateStudentInfo.Name,updateStudentInfo.Email,updateStudentInfo.Age)
+		if dbErr!=nil{
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(dbErr))
+		}
+		response.WriteJson(w,http.StatusOK,s)
+	}
+}
