@@ -115,3 +115,21 @@ func (p *Postgres) UpdateStudentById(id int64,name *string,email *string,age *in
 	}
 	return s,nil
 }
+
+func (p *Postgres) DeleteStudentById(id int64)error{
+	result, err := p.Db.Exec("DELETE FROM students WHERE id = $1", id)
+	if err != nil {
+		return err
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rowsAffected == 0 {
+		return fmt.Errorf("no student found with id %d", id)
+	}
+
+	return nil
+}

@@ -34,6 +34,7 @@ func main() {
 	router.HandleFunc("GET /api/student/{id}",student.GetById(db))
 	router.HandleFunc("GET /api/students",student.GetStudents(db))
 	router.HandleFunc("PATCH /api/student/{id}",student.UpdateById(db))
+	router.HandleFunc("DELETE /api/student/{id}",student.DeleteById(db))
 	// start server
 
 	server:=http.Server{Addr: cfg.HTTPServer.Addr,Handler: router}

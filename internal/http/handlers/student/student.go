@@ -98,3 +98,26 @@ func UpdateById(db database.DatabaseConn)http.HandlerFunc{
 		response.WriteJson(w,http.StatusOK,s)
 	}
 }
+
+func DeleteById(db database.DatabaseConn)http.HandlerFunc{
+	return func(w http.ResponseWriter, r *http.Request) {
+		id:=r.PathValue("id")
+		if id==""{
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(fmt.Errorf("id is missing")))
+			return 
+		}
+		intId,castingErr:=strconv.ParseInt(id,10,64)
+		if castingErr!=nil{
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(castingErr))
+			return 
+		}
+		err:=db.DeleteStudentById(intId)
+		if err!=nil{
+			response.WriteJson(w,http.StatusBadRequest,response.GeneralError(err))
+		}
+		response.WriteJson(w, http.StatusOK, map[string]string{
+			"status":  "success",
+			"message": fmt.Sprintf("student with id %d deleted successfully", intId),
+		})
+	}
+}
